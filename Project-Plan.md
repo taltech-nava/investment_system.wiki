@@ -1,6 +1,6 @@
 Investment Prediction & Learning System — MVP Architecture Document
 ---
-1. Purpose and Core Logic
+**1. Purpose and Core Logic**
 The system exists to explore two related questions: which sources and methods produce relatively more accurate stock price predictions, and what is the observed level of accuracy?
 Accuracy here is understood as a conventional measure — the deviation between a predicted price and the realised price at a chosen evaluation horizon — rather than a theoretically unambiguous property of the prediction. Stock price targets issued by analysts do not carry declared maturation dates in any strict sense; the 12-month horizon widely used in the industry and in academic research is a convention, not a natural fact. The system adopts this convention deliberately and consistently, while preserving the flexibility to apply different evaluation horizons and analytical frameworks at the analysis stage.
 To build a dataset capable of answering these questions, the system must:
@@ -15,108 +15,6 @@ Automation is not a convenience — it is a requirement for the same reason. If 
 Price prediction accuracy is the sole outcome variable in the MVP. Thesis generation and thesis comparison are deferred.
 
 The MVP is limited to companies included in the NASDAQ100 index, last updated 05/19/2025. https://www.nasdaq.com/solutions/global-indexes/nasdaq-100/companies
-Symbol	Company Name
-AAPL	APPLE INC.
-ABNB	AIRBNB, INC CL A CMN
-ADBE	ADOBE INC.
-ADI	ANALOG DEVICES CMN
-ADP	AUTOMATIC DATA PROCS
-ADSK	AUTODESK INC
-AEP	AMER ELC PWR CO CMN
-ALNY	ALNYLAM PHARMACEUTICALS, INC.
-AMAT	APPLIED MATERIALS
-AMD	ADV MICRO DEVICES
-AMGN	AMGEN
-AMZN	AMAZON.COM INC
-APP	APPLOVIN CORP CLA CM
-ARM	ARM HOLDINGS PLC ADS
-ASML	ASML HLDG NY REG
-AVGO	BROADCOM INC.
-AXON	AXON ENTERPRISE, INC
-BKNG	BOOKING HOLDINGS INC
-BKR	BAKER HUGHES CO
-CCEP	COCA-COLA EUROPACIFI
-CDNS	CADENCE DESIGN SYS
-CEG	CONSTELLATION EN CM
-CHTR	CHARTER COMMUNICATIO
-CMCSA	COMCAST CORP A
-COST	COSTCO WHOLESALE
-CPRT	COPART, INC.
-CRWD	CROWDSTRIKE HLD CM A
-CSCO	CISCO SYSTEMS INC.
-CSGP	COSTAR GROUP INC
-CSX	CSX CORPORATION
-CTAS	CINTAS CORP
-CTSH	COGNIZANT TECH SOL
-DASH	DOORDASH, INC. CL A
-DDOG	DATADOG INC.L A CM
-DXCM	DEXCOM
-EA	ELECTRONIC ARTS INC
-EXC	EXELON CORP CMN STK
-FANG	DIAMONDBACK ENERGY
-FAST	FASTENAL CO
-FER	FERROVIAL SE
-FTNT	FORTINET, INC.
-GEHC	GE HEALTHCARE CM
-GILD	GILEAD SCIENCES, INC
-GOOG	ALPHABET CL C CAP  <---- not included
-GOOGL	ALPHABET CL A CMN
-HON	HONEYWELL INTL INC
-IDXX	IDEXX LABORATORIES
-INSM	INSMED INCORPORATED
-INTC	INTEL CORP
-INTU	INTUIT INC
-ISRG	INTUITIVE SURG, INC.
-KDP	KEURIG DR PEPPER INC
-KHC	KRAFT HEINZ CO CMN
-KLAC	KLA CP CMN STK
-LIN	LINDE PLC
-LRCX	LAM RESEARCH CORP
-MAR	MARRIOTT INT CL A CM
-MCHP	MICROCHIP TECHNOLOGY
-MDLZ	MONDELEZ INTL CMN A
-MELI	MERCADOLIBRE, INC.
-META	META PLATFORMS, INC.
-MNST	MONSTER BEVERAGE CP
-MPWR	MONOLITHIC POWER SYSTEMS, INC.
-MRVL	MARVELL TECH INC CMN
-MSFT	MICROSOFT CORP
-MSTR	MICROSTRATEGY INCORPORATED
-MU	MICRON TECHNOLOGY
-NFLX	NETFLIX, INC.
-NVDA	NVIDIA CORPORATION
-NXPI	NXP SEMICONDUCTORS
-ODFL	OLD DOMINION FREIG
-ORLY	O'REILLY AUTOMOTIVE
-PANW	PALO ALTO NTWKS CM
-PAYX	PAYCHEX, INC.
-PCAR	PACCAR INC.
-PDD	PDD HOLDINGS INC ADS
-PEP	PEPSICO INC
-PLTR	PALANTIR TECHNOLOGIES INC.
-PYPL	PAYPAL HOLDINGS
-QCOM	QUALCOMM INC
-REGN	REGENERON PHARMACEUT
-ROP	ROPER TECH CMN
-ROST	ROSS STORES, INC.
-SBUX	STARBUCKS CORP
-SHOP	SHOPIFY, INC.
-SNPS	SYNOPSYS, INC.
-STX	SEAGATE TECHNOLOGY HOLDINGS PLC
-TEAM	ATLASSIAN CLS A CS
-TMUS	T-MOBILE US CMN
-TRI	THOMSON REUTERS CORP
-TSLA	TESLA, INC.
-TTWO	TAKE-TWO INTERACTI
-TXN	TEXAS INSTRUMENTS
-VRSK	VERISK ANALYTICS INC
-VRTX	VERTEX PHARMACEUTIC
-WBD	WRNR BRS DS CM WI
-WDAY	WORKDAY INC CL A
-WDC	WESTERN DIGITAL CORP.
-WMT	WALMART. INC
-XEL	XCEL ENERGY CMN
-ZS	ZSCALER, INC. CMN
 ---
 
 **2. System modules and workflow**
@@ -149,7 +47,7 @@ For each accepted source and each ticker, the audit module extracts one single p
 
 **Price generation module**
 
-Once data fetching is complete, all accepted source texts for a given ticker are passed to an LLM. The LLM receives a prompt to synthesize the available information and generate two sets of price predictions for a 12-month horizon (applied here as an explicit and deliberate convention):
+Once data fetching is complete, all accepted source texts for a given ticker — that is, the text extracts from Tavily and Serper sources processed by the audit module — are passed to an LLM for synthesis. yfinance data, which consists of structured numeric price targets rather than text, is already stored as predictions at this point and is not passed to the LLM. The LLM receives a prompt to synthesize the available information and generate two sets of price predictions for a 12-month horizon (applied here as an explicit and deliberate convention):
 
 - A single point estimate — one synthesized price per ticker, structurally comparable to the single-number source predictions stored in earlier modules
 - A scenario set — bear, base, and bull price estimates per ticker, reflecting the distributional nature of price forecasts
