@@ -41,7 +41,7 @@ Additional price prediction data is fetched using Tavily and/or Serper search en
 
 All content fetched by Tavily or Serper is passed through the audit module, which assesses relevance and quality. Only accepted sources proceed to storage and further processing. Rejected and failed sources are also retained in the database with their status flagged, as the pattern of what was searched for and not found is itself informative over time.
 
-For each accepted source and each ticker, the audit module extracts one single price prediction. The extraction is completed using an LLM. This prediction is stored together with its source metadata and the prediction date as declared in the source. Where no prediction date is available, the date of retrieval is used as an imputed substitute. For each stored prediction, the nature of the horizon is stored in the variable `horizon_source` which indicates whether the horizon was `source_declared`, `source_imputed`, or `convention_assigned`.
+For each accepted source and each ticker, the audit module extracts one single price prediction. The extraction is completed using an LLM. This prediction is stored together with its source metadata and the prediction date as declared in the source. Where no prediction date is available, the date of retrieval is used as an imputed substitute. For each stored prediction, the nature of the horizon is stored in the variable `horizon_source` which indicates whether the horizon was `source_declared` or `convention_assigned`.
 
 ---
 
