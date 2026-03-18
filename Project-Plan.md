@@ -14,7 +14,7 @@ There are no shortcuts. Backtesting retrofits strategy to known outcomes. Retros
 Automation is not a convenience — it is a requirement for the same reason. If the pipeline does not run consistently and identically every time, the resulting database will reflect human selectivity and attention bias rather than systematic prediction behavior. A manually curated database will never accumulate the clean, comparable observations needed for pattern learning. The system must run the same procedure on every source, every time, regardless of what the user already suspects the outcome to be.
 Price prediction accuracy is the sole outcome variable in the MVP. Thesis generation and thesis comparison are deferred.
 
-The MVP is limited to companies included in the NASDAQ100 index, last updated 05/19/2025. https://www.nasdaq.com/solutions/global-indexes/nasdaq-100/companies
+The MVP is limited to companies included in the NASDAQ100 index. https://www.nasdaq.com/solutions/global-indexes/nasdaq-100/companies
 ---
 
 **2. System modules and workflow**
