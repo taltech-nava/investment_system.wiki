@@ -54,14 +54,13 @@ Once data fetching is complete, all accepted source texts for a given ticker —
 
 Both outputs are stored in the database. The LLM is recorded as the author. The prediction date is the date of generation. The maturation date is set as prediction date plus 12 months, consistent with the convention applied throughout. The nature of the prediction is stored in a separate variable `LLM_estimate_type` where the point estimate is flagged `llm_single` and the scenario set is flagged `llm_scenario`.
 
----
-
-**A note on the source prediction distribution**
-
-To enable comparison between single-number source predictions and the LLM scenario set in the analysis stage, source predictions for each ticker at each point in time can be divided into tertiles: the lowest third of analyst targets represents the bear range, the middle third the base range, and the upper third the bull range. This is a descriptive property of the data rather than an assumption about individual analyst intent, and it creates structural comparability between the two sets without requiring analysts to have declared their scenario orientation.
+A database schema corresponding to the workflow description is available at https://dbdiagram.io/d/investment_system_mvp-69bbf6a678c6c4bc7a223b0a 
 
 ---
 
 **Analysis module**
 
 The analysis module operates on the stored data after ingestion is complete. Specific methods will be defined separately, but the stored data supports at minimum two analytical tracks: point estimate accuracy, where a single predicted price is compared against the realised price at one or more horizons, and scenario accuracy, where the realised price is evaluated against the bear/base/bull range. Both tracks can be expressed as vectors across multiple evaluation horizons rather than a single maturation date, reflecting the understanding that no single date can be treated as a theoretically grounded moment of prediction resolution. Patterns across sources, methods, horizon labels, and asset characteristics become meaningful once a sufficient number of completed forecast-realised pairs has accumulated.
+
+A note on the source prediction distribution
+To enable comparison between single-number source predictions and the LLM scenario set in the analysis stage, source predictions for each ticker at each point in time can be divided into tertiles: the lowest third of analyst targets represents the bear range, the middle third the base range, and the upper third the bull range. This is a descriptive property of the data rather than an assumption about individual analyst intent, and it creates structural comparability between the two sets without requiring analysts to have declared their scenario orientation.
