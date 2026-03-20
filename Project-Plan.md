@@ -102,36 +102,34 @@ The user triggers the process for a specific ticker (e.g., **AAPL**).
 
 ---
 
-### Phase 2: Expanded Retrieval (Search Engines)
+### Phase 2: Search Engines
 Only triggered if Phase 1 was successful.
 
-* **Logic:** The system now knows the ticker is "active" and proceeds to fetch unstructured data via Tavily or Serper to supplement the analyst targets.
+* **Logic:** The system now knows the ticker is "active" and proceeds to fetch unstructured data via Tavily and/or Serper.
 * **Database Perspective:**
     1.  A new record is created in `sources` for **every** unique URL or snippet found.
     2.  `search_query_full` and `search_engine` are populated.
     3.  `audit_status` is set to `pending`.
 
-
-
 ---
 
-### Phase 3: The Audit Module (The Quality Gate)
+### Phase 3: The Audit Module
 The system now looks at the `pending` sources from Phase 2.
 
 * **Logic:** An LLM or heuristic evaluates the fetched search results for relevance.
 * **Database Perspective:**
     * **Accepted:** `sources.audit_status` becomes `'accepted'`.
-    * **Rejected:** `sources.audit_status` becomes `'rejected'`, and `rejection_reason` is filled (e.g., `'download rejected'` or `'low quality'`).
+    * **Rejected:** `sources.audit_status` becomes `'rejected'`, and `rejection_reason` is filled.
 
 ---
 
 ### Phase 4: Synthesis & Lineage (Closing the Loop)
-Now the system combines the "Conventional" data (yfinance) and the "Unstructured" data (Search) into a final learning set.
+The system combines Yfinance data and the search engine data into a final set.
 
 * **Logic:** The LLM reads all `accepted` sources (including the yfinance context) to create the synthesized scenarios.
 * **Database Perspective:**
     1.  **New Synthesis Source:** Create a record in `sources` representing the LLM’s final synthesis report.
-    2.  **Lineage (`source_inputs`):** Link this new synthesis `source_id` to every `input_source_id` (the raw search results) that the LLM was shown.
+    2.  **Lineage (`source_inputs`):** Link a new synthesis `source_id` to every `input_source_id` the raw search results that the LLM was shown.
     3.  **Final Forecasts:**
         * Insert the Point Estimate (`llm_estimate_type = 'point'`, `llm_scenario = 'base'`).
         * Insert the Scenario Set (`llm_estimate_type = 'scenario'` for `bull`, `base`, and `bear`).
