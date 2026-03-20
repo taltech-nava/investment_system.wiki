@@ -58,6 +58,25 @@ A database schema corresponding to the workflow description is available at http
 
 ---
 
+**Realised Data Collection Module**
+Triggered by the scheduler when a maturation date is reached. Fetches the closing price for the instrument from yfinance. Writes the result to `realised_prices`. No source linkage — the realised price is a market fact, not synthesized from research sources.
+
+---
+
+**Scheduler**
+Monitors `forecast_prices` for rows whose `maturation_date` equals or has passed today. Triggers the Realised Data Collection Module for each due row. Implemented with APScheduler or a daily cron job.
+
+---
+
+**User Interface**
+Four screens:
+Dashboard: active forecasts and their upcoming maturation dates (max 10 tickers, ordered by days to maturation (at least one day), descending), forecasts due for review today (all)
+Forecast workspace: manual price prediction entry form
+Review screen: displays original forecast, both spot and scenario forecasts, alongside realised price fetched automatically; user can add a free-text divergence note
+Analytics view: price accuracy distributions and groupby breakdowns by source / institution / method / conviction / horizon type / ticker / instrument class
+
+---
+
 **Analysis module**
 
 The analysis module operates on the stored data after ingestion is complete. Specific methods will be defined separately, but the stored data supports at minimum two analytical tracks: point estimate accuracy, where a single predicted price is compared against the realised price at one or more horizons, and scenario accuracy, where the realised price is evaluated against the bear/base/bull range. Both tracks can be expressed as vectors across multiple evaluation horizons rather than a single maturation date, reflecting the understanding that no single date can be treated as a theoretically grounded moment of prediction resolution. Patterns across sources, methods, horizon labels, and asset characteristics become meaningful once a sufficient number of completed forecast-realised pairs has accumulated.
@@ -65,3 +84,54 @@ The analysis module operates on the stored data after ingestion is complete. Spe
 A note on the source prediction distribution
 
 To enable comparison between single-number source predictions and the LLM scenario set in the analysis stage, source predictions for each ticker at each point in time can be divided into tertiles: the lowest third of analyst targets represents the bear range, the middle third the base range, and the upper third the bull range. This is a descriptive property of the data rather than an assumption about individual analyst intent, and it creates structural comparability between the two sets without requiring analysts to have declared their scenario orientation.
+
+---
+
+### Phase 1: Initialization & The yfinance Gate
+The user triggers the process for a specific ticker (e.g., **AAPL**).
+
+* **Logic:** The system first calls the `yfinance` module.
+    * **IF** `yfinance` returns analyst targets: The system proceeds.
+    * **IF** `yfinance` returns empty: The process terminates for this ticker. No search, no audit, no synthesis.
+* **Database Perspective:** 1.  Lookup `instrument_id` in `instruments`.
+    2.  If `yfinance` succeeds:
+        * Insert/Update `publishers` for the specific banks/analysts found.
+        * Insert into `sources`: One record where `search_engine = 'yfinance'`.
+        * Insert into `forecasts`: The price targets with `horizon_source = 'convention'`.
+        * Insert into `forecast_sources`: Link the new forecast to the yfinance source.
+
+---
+
+### Phase 2: Expanded Retrieval (Search Engines)
+Only triggered if Phase 1 was successful.
+
+* **Logic:** The system now knows the ticker is "active" and proceeds to fetch unstructured data via Tavily or Serper to supplement the analyst targets.
+* **Database Perspective:**
+    1.  A new record is created in `sources` for **every** unique URL or snippet found.
+    2.  `search_query_full` and `search_engine` are populated.
+    3.  `audit_status` is set to `pending`.
+
+
+
+---
+
+### Phase 3: The Audit Module (The Quality Gate)
+The system now looks at the `pending` sources from Phase 2.
+
+* **Logic:** An LLM or heuristic evaluates the fetched search results for relevance.
+* **Database Perspective:**
+    * **Accepted:** `sources.audit_status` becomes `'accepted'`.
+    * **Rejected:** `sources.audit_status` becomes `'rejected'`, and `rejection_reason` is filled (e.g., `'download rejected'` or `'low quality'`).
+
+---
+
+### Phase 4: Synthesis & Lineage (Closing the Loop)
+Now the system combines the "Conventional" data (yfinance) and the "Unstructured" data (Search) into a final learning set.
+
+* **Logic:** The LLM reads all `accepted` sources (including the yfinance context) to create the synthesized scenarios.
+* **Database Perspective:**
+    1.  **New Synthesis Source:** Create a record in `sources` representing the LLM’s final synthesis report.
+    2.  **Lineage (`source_inputs`):** Link this new synthesis `source_id` to every `input_source_id` (the raw search results) that the LLM was shown.
+    3.  **Final Forecasts:**
+        * Insert the Point Estimate (`llm_estimate_type = 'point'`, `llm_scenario = 'base'`).
+        * Insert the Scenario Set (`llm_estimate_type = 'scenario'` for `bull`, `base`, and `bear`).
