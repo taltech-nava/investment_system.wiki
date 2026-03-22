@@ -54,6 +54,10 @@ Once data fetching is complete, all accepted source texts for a given ticker —
 
 Both outputs are stored in the database. The LLM is recorded as the author. The prediction date is the date of generation. The maturation date is set as prediction date plus 12 months, consistent with the convention applied throughout. The nature of the prediction is stored in a separate variable `estimate_type` where the estimate is flagged `llm_point_estimate`, `llm_scenario_estimate`, `source_point_estimate`, `source_scenario_estimate` and the `scenario` where the estimate is flagged `bear`, `base`, `bull`  in the case of scenario estimate and `single` in the case of point estimate.
 
+A conviction score is calculated from the dispersion of source price predictions for a given ticker. The conviction score is a 5-level ordinal variable: 1 = very weak conviction, 2 = weak conviction, 3 = medium conviction, 4 = strong conviction, 5 = very strong conviction. Dispersion is measured using the coefficient of variation — standard deviation divided by mean predicted price — to ensure comparability across tickers with different price levels.
+The conviction score is calculated only when the number of source predictions meets a minimum threshold, currently set at 5 but subject to revision. The coefficient of variation is mapped to the 5-level conviction scale using boundary values that are yet to be defined. When the number of source predictions is below the threshold, conviction is not calculated and null is stored.
+A null conviction score can be overridden by manually entering a score. The provenance of the conviction score is recorded in the field conviction_source with values calculated or manual.
+
 A database schema corresponding to the workflow description is available at https://dbdiagram.io/d/investment_system_mvp-69bbf6a678c6c4bc7a223b0a 
 
 ---
