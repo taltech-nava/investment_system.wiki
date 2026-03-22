@@ -41,7 +41,7 @@ Additional price prediction data is fetched using Tavily and/or Serper search en
 
 All content fetched by Tavily or Serper is passed through the audit module, which assesses relevance and quality. Only accepted sources proceed to storage and further processing. Rejected and failed sources are also retained in the database with their status flagged, as the pattern of what was searched for and not found is itself informative over time.
 
-For each accepted source and each ticker, the audit module extracts one and/or three price predictions, depending on availability. The extraction is completed using an LLM. The predictions are stored together with their source metadata and the prediction date as declared in the source. Where no prediction date is available, the date of retrieval is used as an imputed substitute. For each stored prediction, the nature of the horizon is stored in the variable `horizon_source` which indicates whether the horizon was `source_declared` or `convention_assigned`.
+For each accepted source and each ticker, the audit module extracts one and/or three price predictions depending on whether the source declares a single price and/or a bear/base/bull scenario set. The extraction is completed using an LLM. The predictions are stored together with their source metadata and the prediction date as declared in the source. Where no prediction date is available, the date of retrieval is used as an imputed substitute. For each stored prediction, the nature of the horizon is stored in the variable `horizon_source` which indicates whether the horizon was `source_declared` or `convention_assigned`.
 
 ---
 
@@ -52,7 +52,7 @@ Once data fetching is complete, all accepted source texts for a given ticker —
 - A single point estimate — one synthesized price per ticker, structurally comparable to the single-number source predictions stored in earlier modules
 - A scenario set — bear, base, and bull price estimates per ticker, reflecting the distributional nature of price forecasts
 
-Both outputs are stored in the database. The LLM is recorded as the author. The prediction date is the date of generation. The maturation date is set as prediction date plus 12 months, consistent with the convention applied throughout. The nature of the prediction is stored in a separate variable `LLM_estimate_type` where the point estimate is flagged `llm_single` and the scenario set is flagged `llm_scenario`.
+Both outputs are stored in the database. The LLM is recorded as the author. The prediction date is the date of generation. The maturation date is set as prediction date plus 12 months, consistent with the convention applied throughout. The nature of the prediction is stored in a separate variable `estimate_type` where the estimate is flagged `llm_point_estimate`, `llm_scenario_estimate`, `source_point_estimate`, `source_scenario_estimate` and the `scenario` where the estimate is flagged `bear`, `base`, `bull`  in the case of scenario estimate and `single` in the case of point estimate.
 
 A database schema corresponding to the workflow description is available at https://dbdiagram.io/d/investment_system_mvp-69bbf6a678c6c4bc7a223b0a 
 
